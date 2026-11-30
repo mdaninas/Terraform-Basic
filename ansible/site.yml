@@ -1,0 +1,21 @@
+- name: Setup web server
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Pasang halaman index
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: "<h1>Halo dari {{ inventory_hostname }}</h1>\n"
+
+    - name: Pastikan nginx berjalan
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

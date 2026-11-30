@@ -1,0 +1,9 @@
+# Folder provider (besar, bisa diunduh ulang dengan terraform init)
+.terraform/
+
+# State lokal, berisi detail infrastruktur
+*.tfstate
+*.tfstate.backup
+
+# Nilai spesifik akun kamu
+terraform.tfvars
