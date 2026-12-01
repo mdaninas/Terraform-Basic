@@ -143,3 +143,12 @@ terraform destroy
 - Separate `dev` and `prod` environments
 - Put a load balancer in front of the two web servers
 - Make the HTTP firewall an optional module feature through a variable
+
+## CI/CD
+
+Every push and pull request to `main` runs a GitHub Actions workflow (`.github/workflows/terraform.yml`):
+
+- **Keyless authentication to GCP** using Workload Identity Federation. No service account key is stored in GitHub; the workflow exchanges its OIDC token for short-lived GCP credentials.
+- **Least privilege**: the CI service account only has `roles/compute.viewer` on the project and `roles/storage.objectAdmin` on the state bucket. It can plan, but cannot apply.
+- **Repository-scoped trust**: the identity provider only accepts tokens from `mdaninas/Terraform-Basic`.
+- **Plan as PR comment**: on pull requests, the plan summary and full output are posted as a single comment that is updated on every push, so reviewers can see infrastructure changes before merging.
