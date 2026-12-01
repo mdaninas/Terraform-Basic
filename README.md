@@ -139,16 +139,18 @@ terraform destroy
 ## Possible improvements
 
 - Generate the Ansible inventory from Terraform outputs
-- Automate `terraform apply` after merge, with manual approval via GitHub Environments
+- Run the Ansible playbook from the pipeline after `apply`
 - Separate `dev` and `prod` environments
 - Put a load balancer in front of the two web servers
 - Make the HTTP firewall an optional module feature through a variable
 
 ## CI/CD
 
-Every push and pull request to `main` runs a GitHub Actions workflow (`.github/workflows/terraform.yml`): `fmt -check` → `init` → `validate` → `plan`, with the plan posted as a PR comment.
+Every push and pull request to `main` runs a GitHub Actions workflow (`.github/workflows/terraform.yml`): `fmt -check` → `init` → `validate` → `plan`, with the plan posted as a PR comment. After a merge to `main`, an `apply` job waits for manual approval in the `production` environment before changing any infrastructure.
 
 - **Keyless authentication to GCP** using Workload Identity Federation. No service account key is stored in GitHub; the workflow exchanges its OIDC token for short-lived GCP credentials.
-- **Least privilege**: the CI service account only has `roles/compute.viewer` on the project and `roles/storage.objectAdmin` on the state bucket. It can plan, but cannot apply.
+- **Least privilege**: the CI service account only has `roles/compute.viewer` on the project and `roles/storage.objectAdmin` on the state bucket. It can plan, but cannot apply. A separate apply service account (`roles/compute.admin`) can only be used by jobs running in the `production` environment. A separate apply service account (`roles/compute.admin`) can only be used by jobs running in the `production` environment.
 - **Repository-scoped trust**: the identity provider only accepts tokens from `mdaninas/Terraform-Basic`.
+- **Immutable OIDC subject**: the apply binding matches the immutable GitHub subject format (`repo:owner@<id>/repo@<id>:environment:production`), so a recreated repository with the same name cannot reuse the trust.
+- **Immutable OIDC subject**: the apply binding matches the immutable GitHub subject format (`repo:owner@<id>/repo@<id>:environment:production`), so a recreated repository with the same name cannot reuse the trust.
 - **Plan as PR comment**: on pull requests, the plan summary and full output are posted as a single comment that is updated on every push, so reviewers can see infrastructure changes before merging.
