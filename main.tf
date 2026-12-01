@@ -14,6 +14,7 @@ locals {
   vms = {
     "web-1" = "e2-micro"
     "web-2" = "e2-micro"
+    "web-3" = "e2-micro"
   }
 }
 
