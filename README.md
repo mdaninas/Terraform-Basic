@@ -139,14 +139,14 @@ terraform destroy
 ## Possible improvements
 
 - Generate the Ansible inventory from Terraform outputs
-- Run `terraform plan` / `apply` from GitHub Actions
+- Automate `terraform apply` after merge, with manual approval via GitHub Environments
 - Separate `dev` and `prod` environments
 - Put a load balancer in front of the two web servers
 - Make the HTTP firewall an optional module feature through a variable
 
 ## CI/CD
 
-Every push and pull request to `main` runs a GitHub Actions workflow (`.github/workflows/terraform.yml`):
+Every push and pull request to `main` runs a GitHub Actions workflow (`.github/workflows/terraform.yml`): `fmt -check` → `init` → `validate` → `plan`, with the plan posted as a PR comment.
 
 - **Keyless authentication to GCP** using Workload Identity Federation. No service account key is stored in GitHub; the workflow exchanges its OIDC token for short-lived GCP credentials.
 - **Least privilege**: the CI service account only has `roles/compute.viewer` on the project and `roles/storage.objectAdmin` on the state bucket. It can plan, but cannot apply.
