@@ -154,3 +154,4 @@ Every push and pull request to `main` runs a GitHub Actions workflow (`.github/w
 - **Immutable OIDC subject**: the apply binding matches the immutable GitHub subject format (`repo:owner@<id>/repo@<id>:environment:production`), so a recreated repository with the same name cannot reuse the trust.
 - **Immutable OIDC subject**: the apply binding matches the immutable GitHub subject format (`repo:owner@<id>/repo@<id>:environment:production`), so a recreated repository with the same name cannot reuse the trust.
 - **Plan as PR comment**: on pull requests, the plan summary and full output are posted as a single comment that is updated on every push, so reviewers can see infrastructure changes before merging.
+
