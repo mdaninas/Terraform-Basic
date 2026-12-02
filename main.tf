@@ -31,6 +31,10 @@ resource "google_compute_instance" "vm" {
   zone         = var.zone
   tags         = ["ssh", "http"]
 
+  metadata = {
+    enable-oslogin = "TRUE"
+  }
+
   boot_disk {
     initialize_params { image = "debian-cloud/debian-12" }
   }
@@ -40,6 +44,8 @@ resource "google_compute_instance" "vm" {
     access_config {}
   }
 }
+
+
 
 resource "google_compute_firewall" "allow_http" {
   name    = "dev-allow-http"

@@ -119,3 +119,31 @@ jobs:
 
       - name: Terraform apply
         run: terraform apply -input=false -auto-approve
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Prepare SSH key (OS Login, 1h TTL)
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keygen -t ed25519 -N "" -q -f ~/.ssh/ci_key
+          gcloud compute os-login ssh-keys add --key-file ~/.ssh/ci_key.pub --ttl 1h > /dev/null
+          echo "OSLOGIN_USER=$(gcloud compute os-login describe-profile --format='value(posixAccounts[0].username)')" >> "$GITHUB_ENV"
+
+      - name: Generate Ansible inventory from Terraform output
+        run: |
+          terraform output -json vm_names | jq -r '"[web]", .[]' > ansible/inventory.ini
+          cat ansible/inventory.ini
+
+      - name: Install Ansible
+        run: ansible --version || pipx install ansible-core
+
+      - name: Run Ansible
+        working-directory: ansible
+        env:
+          ANSIBLE_REMOTE_USER: ${{ env.OSLOGIN_USER }}
+          ANSIBLE_PRIVATE_KEY_FILE: ~/.ssh/ci_key
+          CLOUDSDK_CORE_PROJECT: openstack-lab-513503
+        run: |
+          ansible web -m ansible.builtin.wait_for_connection -a "timeout=300"
+          ansible-playbook site.yml
