@@ -155,3 +155,21 @@ Every push and pull request to `main` runs a GitHub Actions workflow (`.github/w
 - **Immutable OIDC subject**: the apply binding matches the immutable GitHub subject format (`repo:owner@<id>/repo@<id>:environment:production`), so a recreated repository with the same name cannot reuse the trust.
 - **Plan as PR comment**: on pull requests, the plan summary and full output are posted as a single comment that is updated on every push, so reviewers can see infrastructure changes before merging.
 
+
+## Ansible in the pipeline
+
+After `terraform apply`, the `apply` job configures the VMs with Ansible:
+
+- **OS Login instead of metadata SSH keys.** VMs have `enable-oslogin = "TRUE"`, so SSH access is controlled by IAM. The CI service account has `roles/compute.osAdminLogin` and `roles/iap.tunnelResourceAccessor`.
+- **Ephemeral SSH key.** Each run generates a new key and registers it with the service account's OS Login profile using a 1-hour TTL. No SSH key is stored in GitHub.
+- **Inventory from Terraform.** `terraform output -json vm_names` is converted into `ansible/inventory.ini`, so the host list always matches what Terraform created.
+
+To run Ansible manually from Cloud Shell, register your key with OS Login once and pass your OS Login username:
+
+```bash
+gcloud compute ssh dev-web-1 --zone=asia-southeast2-a --tunnel-through-iap --command="hostname"
+cd ansible
+ansible-playbook site.yml \
+  -u "$(gcloud compute os-login describe-profile --format='value(posixAccounts[0].username)')" \
+  --private-key ~/.ssh/google_compute_engine
+```
